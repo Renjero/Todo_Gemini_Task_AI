@@ -4,7 +4,6 @@
   "description": "Express CRUD API with Gemini function-calling agent and MongoDB",
   "type": "module",
   "scripts": {
-    "build": "npm run build --prefix client",
     "setup": "npm install && npm install --prefix client --include=dev && npm run build --prefix client",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js"
