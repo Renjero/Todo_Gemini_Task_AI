@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import taskRoutes from './routes/taskRoutes.js';
 import agentRoutes from './routes/agentRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { connectDB } from './config/db.js';
 
 const app = express();
 
@@ -23,6 +24,16 @@ app.use(express.json({ limit: '20kb' }));
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
+
+// Connect MongoDB before API requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // API routes
 app.use('/api/agent', rateLimit({
@@ -40,18 +51,14 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/agent', agentRoutes);
 
 // Serve React frontend
-app.use(express.static(path.join(__dirname, '../client/dist')));
+app.use(express.static(path.join(__dirname, '../public')));
 
-// React routing fallback
 app.get('/{*splat}', (req, res, next) => {
-  if (req.path.startsWith('/api/')) {
-    return next();
-  }
+  if (req.path.startsWith('/api/')) return next();
 
-  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+  res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
-// Handle errors and unknown API routes
 app.use(notFound);
 app.use(errorHandler);
 
