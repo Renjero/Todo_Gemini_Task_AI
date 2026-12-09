@@ -2,7 +2,14 @@ import 'dotenv/config';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 
-const PORT = process.env.PORT || 5002;
+
+
+
+const PORT = process.env.PORT || 5001;
+
+
+
+
 
 try {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is missing');
